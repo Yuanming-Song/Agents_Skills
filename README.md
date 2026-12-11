@@ -5,6 +5,7 @@ Tool-neutral working rules for AI agents on the lab's constant-pH (and related) 
 - skills/<name>/SKILL.md (+ references/, scripts/): procedures and user rules, plain markdown with a short header.
 - agents/: role briefs (e.g. deck-builder.md).
 - context/<project>/: session-start index (INDEX.md) and AGENTS.md for tools that read it.
+- Remote: git@github.com:Yuanming-Song/Agents_Skills.git (https://github.com/Yuanming-Song/Agents_Skills). New machine: git clone it, then ./link.sh claude (or agents-md).
 - link.sh: creates the links each tool expects (Claude Code: ~/.claude/skills/<name>, ~/.claude/agents/, project memory MEMORY.md; AGENTS.md in the project root). Re-run after adding a skill. Other tools: add a function to link.sh.
 
 Rules for every agent:
