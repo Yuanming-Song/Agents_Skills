@@ -29,6 +29,20 @@ KB facts: dec-paper-story, dec-manuscript-overleaf-push, dec-validate-rex-vs-lon
   user-communication). No filler, no claims beyond the data.
 - "Do not ask" below applies after the points are agreed: then write and deliver without further questions.
 
+## Prose rules for paper text (user corrections 2026-12-11)
+- Every sentence states a fact that advances the argument; delete a sentence that leads nowhere.
+- No vague pointers ("this bond", "that change", "which is the unknown"): name the thing.
+- Nothing out of the blue: a term or concept is motivated by the sentence before it and defined where it first appears.
+- Introduction: no results and no numbers of our own; no fine-grained method detail; do not spell out what a specialist infers.
+- A fact about how a model was built (for example how TIP3P was fitted) appears only as a sub-clause of the argument it supports.
+- A citation must support the exact claim it is attached to. Read at least the abstract before use; say which
+  claims rest on memory. Resolve every reference by DOI (curl -LH "Accept: application/x-bibtex" https://doi.org/<doi>)
+  and keep the record in the project .bib without being asked.
+- A cited finding that reads against the approach is either framed as the motivation it is or left out.
+- Before showing paper text, run a review subagent on it with these rules: (A) junction-by-junction flow check,
+  (B) sentence-level faults, (C) revised text with no new facts or citations. Public writing skills tried
+  2026-12-11 (K-Dense scientific-writing, SFETNI prose/flow skills) added little beyond these rules.
+
 ## Deliver, do not draft
 - A request "in the manuscript" ends in `manuscript/overleaf/sections` + compile + commit + push.
   Drafts in `manuscript/drafts/` alone do not count (user 2026-10-28 "have manuscript and literature agents
