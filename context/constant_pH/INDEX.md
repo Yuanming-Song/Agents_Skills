@@ -7,7 +7,12 @@ strictly read-only, never write or delete there (user instruction).
 START EVERY SESSION WITH:
     cd /share/crsp/lab/chenl72/yuanmis1/constant_pH/kb && ./kb.py brief
 
-Skills (~/.claude/skills); load the matching one before acting:
+AGENT-KIT (since 2026-12-10): skills, role briefs and this index live in the git repo
+/share/crsp/lab/chenl72/yuanmis1/agent-kit (tool-neutral; ~/.claude/skills/*, ~/.claude/agents/*, this MEMORY.md and
+constant_pH/AGENTS.md are symlinks into it). Edit there only; run ./link.sh after adding a skill; commit after each
+change; push only when the user asks. Never edit plugin/marketplace skill copies.
+
+Skills (agent-kit/skills, linked into ~/.claude/skills); load the matching one before acting:
 - knowledge-base — read/write the KB: commands, categories, updates, disproven trail, subagent findings
 - user-communication — before every reply that reports results or explains a method
 - hpc-job-management — before any Slurm job, GPU request, benchmark or paid run (CPU no ask; GPU ask)
