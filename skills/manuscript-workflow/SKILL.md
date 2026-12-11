@@ -19,6 +19,16 @@ KB facts: dec-paper-story, dec-manuscript-overleaf-push, dec-validate-rex-vs-lon
   The constant-pH repo is the explicit exception (newest, most specific instruction); no-push stays the
   default for all other repos.
 
+## Writing order: top-level points first (user 2026-12-11)
+- Any paper, section or rewrite starts as top-level points agreed with the user in chat: one line per point,
+  in the order of the argument (for example intro: problem -> what makes it possible -> what this work adds ->
+  what is tested and why). No prose before the user has agreed the points.
+- Then expand slowly, one point at a time: point -> 2-4 sentences -> paragraph. Show each step; the user
+  corrects the points, not finished prose.
+- Language at every step: plain and concise, suitable for a scientific publication (register: skill
+  user-communication). No filler, no claims beyond the data.
+- "Do not ask" below applies after the points are agreed: then write and deliver without further questions.
+
 ## Deliver, do not draft
 - A request "in the manuscript" ends in `manuscript/overleaf/sections` + compile + commit + push.
   Drafts in `manuscript/drafts/` alone do not count (user 2026-10-28 "have manuscript and literature agents
