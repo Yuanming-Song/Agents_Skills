@@ -20,7 +20,28 @@ Tarballs: /share/crsp/lab/chenl72/share/constant_pH/ (group chenl72_lab_share, m
 
 ## Rules (user corrections)
 1. README line 1 = title; then ONE sentence that says what this is (e.g. "methylamine + 1 QM water r2SCAN-3c TI, 11 λ windows").
-2. README sections in this order: Requirements, Setup, Running (launcher, benchmark, restart, analysis), Layout, Purpose, Method.
+   Then, FIRST section (user 2026-12-11): "## If you are an AI agent" - "Read the skills in agent_skills/ before doing anything",
+   then one line per skill: name - when to use it.
+2. The package ships agent_skills/ (tool-neutral markdown, one folder per skill, SKILL.md with a short name/description
+   header; skeleton in templates/agent_skills/): run-<kind> (configure cluster.conf, benchmark, fit the run to the hardware,
+   cost, launch, monitor, resume, stop), analyse-<kind> (estimators, checks in order, error bars, plots, what to send back),
+   house-rules (job safety, cost check, conventions, error bars, plots, report style). Adapt from the agent-kit skills
+   (hpc-job-management, convergence-checker, lhs-phrex-protocol, user-communication, project-plotting); no site paths/accounts.
+   The rest of the README is for humans, short and plain, in this order: "What this run is", Requirements (version table),
+   Quick start (~5 commands), Configuration, Outputs, Troubleshooting, Layout.
+   "What this run is" (user 2026-12-11), one line each, in this order: molecule + titratable sites in site order, λ = 1
+   protonated; QM Hamiltonian + embedding + what is QM (solute + one hbFIRES water per site, atom/electron count); run
+   settings (timestep, thermostat, exchange interval, length per replica, checkpoint/restart); recorded λ (file, columns:
+   λ / dU/dλ per site, pH or window id, stride in steps and ps, units, λ = 1 protonated, where the exchange log is);
+   restraints/walls
+   (hbFIRES one-sentence definition, FIRES ordering + no-transfer on, hold wall off; ghost-proton anchors per site type;
+   pyramid wall or "none"); MM force field (solute LJ/bonded/charges and how they follow λ, water model, λ-scaled ions,
+   box); bias (methylammonium table of the same Hamiltonian + correction, design, window length; fallback); pH ladder or
+   window grid (range, step, how it adapts to the hardware); reference numbers (experiment, same-Hamiltonian TI, bias-
+   implied pKa, labelled preliminary where so); how each replica/window starts (which frame, MM pre-equilibration).
+   Positive phrasing only (user 2026-12-11): state what it is; never what it is not, "not tested", or limitations as
+   negatives. Cost checks are worded "check cost/allocation before big runs, if applicable". Detail goes to docs/ (docs/running.md: every launcher option,
+   benchmark, restart, start frames, bias, analysis; docs/method.md: Purpose + Method).
    No changelog section and no "what changed since version X" history in the README.
    Exception: if an earlier package was already sent, one short "From an installed <name> package" section after the
    opening sentence: QM-size table + the exact copy commands to reuse their installed env/cluster.conf/vendor.
@@ -35,7 +56,8 @@ Tarballs: /share/crsp/lab/chenl72/share/constant_pH/ (group chenl72_lab_share, m
    ONE cluster.conf (bash, each line `KEY=${KEY-default}  # comment`, env vars override). Paths inside the package relative
    to its root. Keys: SCHEDULER (slurm|local, default slurm iff sbatch on PATH), GPU_IDS, PARTITION, GRES, ACCOUNT, TIME,
    EXCLUDE, SBATCH_EXTRA, CPU_PARTITION, CPU_ACCOUNT, CPU_BASE, CPU_PER_WIN, MEM_BASE_GB, MEM_PER_WIN_GB, SYNC_S,
-   NODE_TMP, CPH_ENV, IPI_DIR, LMP, MPIRUN, MPIRUN_N, PYTHON_CPU, SITE_SETUP, CPU_SETUP. Empty = scheduler default.
+   NODE_TMP, CPH_ENV, IPI_DIR, LMP, MPIRUN, MPIRUN_N, PYTHON_CPU, SITE_SETUP, CPU_SETUP, GPUS_PER_NODE, SRUN (pH-REX).
+   Empty = scheduler default.
 7. Must run without Slurm: SCHEDULER=local runs the same job script with `bash` under nohup, round-robin over GPU_IDS,
    logs in logs/, prints the PID. Job scripts read SLURM_* only with fallbacks (job id = PID, submit dir = package dir).
 8. One-command launcher (`<mol>qmmmrun` -> qmmmrun): `-replicas N -rangei I -rangej J`, `-windows a,b`, `-all -replicas N`,
@@ -65,6 +87,16 @@ Tarballs: /share/crsp/lab/chenl72/share/constant_pH/ (group chenl72_lab_share, m
     were made (MM pre-equilibration, x ps per window), first command to run. No method detail; the README has it.
 
 ## pH-REX handoff (extra content)
+- Multi-node (smoke test 2026-12-11: HPC3 A30 nodes have 4 GPUs, so 14 replicas at 3 or 2 per GPU need 5 or 7 GPUs; a
+  one-node job asking --gres=gpu:A30:5 is refused at submit, "Requested node configuration is not available"): the launcher
+  must spread one job over nodes. cluster.conf GPUS_PER_NODE (+ `-nodes N`): G > GPUS_PER_NODE -> sbatch --nodes=N -n N
+  --ntasks-per-node=1 --gpus=<type>:G, CPU/mem sized for the fullest node; the batch shell runs the exchange controller and
+  one `srun --overlap -N1 -n1 -w <node> --gres=gpu:<n on node> -c $SLURM_CPUS_PER_TASK` worker per node (GPUs per node from
+  `scontrol show job -d`, since --gpus splits freely); run srun under `env -u SLURM_GPUS` (inherited SLURM_GPUS conflicts with
+  --gres: "Invalid GRES specification"); exchange barrier dir on the shared run dir (`<run>/rex_live_<job>`), node-local
+  /tmp only for MPS pipes and sockets; per-node smi/MPS logs; unset SLURM_*/PMI* before mpirun inside the worker; TERM to the
+  batch shell goes to the workers with `scancel -s TERM $SLURM_JOB_ID` (kill -TERM of the srun processes makes srun SIGKILL
+  its step: no RESTART, smoke test 60494477). Local mode: ERROR when G needs more than one node.
 - Launcher `<mol>phrex`: one job runs all replicas (one per pH) packed on G GPUs under MPS; options `-phs a:b:...`
   (colons; or `-ladder start,stop,step`), `-gpus`, `-nstep`, `-stride`, `-dry-run`; check that the number of pH values
   equals the replica dirs, the ladder is increasing and unique, every rep<k> has start files, bias files exist; else ERROR.
@@ -89,7 +121,8 @@ Tarballs: /share/crsp/lab/chenl72/share/constant_pH/ (group chenl72_lab_share, m
 2. `bash templates/check_portable.sh R/handoff/<name>` (this skill): no /share/crsp, /pub, /dfs, /data/homezvol, /tmp/<user>,
    yuanmis1, chenl72, hpc3, partition/account names (cluster.conf comments may show examples), `module load` in scripts;
    required files, launcher, SCHEDULER key; no __pycache__/caches/logs/bench results; README title, no "not tested"/changelog.
-3. Smoke test, both modes, 2 steps: `SCHEDULER=local ./qmmmrun -windows 0 -replicas 1 -nstep 2 -gpu 0` inside a GPU
+3. Smoke test, both modes, 2 steps (pH-REX also: the production replica count on the real GPU count, multi-node if
+   G > GPUS_PER_NODE, >= 3 exchange events, check rex.log lockstep, worker logs, peak GPU memory): `SCHEDULER=local ./qmmmrun -windows 0 -replicas 1 -nstep 2 -gpu 0` inside a GPU
    allocation (sbatch per hpc-job-management), then the Slurm path with `-nstep 2`; pH-REX: 2 replicas, `-nstep 2 -stride 1`.
    Run in a COPY of the package (scratch), so no outputs enter the shipped tree. Check dhdl lines, exit status, RESTART.
    Also `-dry-run` cases for each launcher error (out of range, count mismatch). Run requirements_check.py --gpu-test.
