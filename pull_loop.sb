@@ -1,0 +1,15 @@
+#!/bin/bash
+#SBATCH -p standard -A chenl72_lab -c 1 --mem=1G -t 0:10:00 -J agentkit_pull
+#SBATCH -o /share/crsp/lab/chenl72/yuanmis1/agent-kit/.sync_logs/pull_%j.out
+# Pull agent-kit from GitHub every 6 h (fast-forward only), relink new skills, then resubmit itself.
+K=/share/crsp/lab/chenl72/yuanmis1/agent-kit
+cd $K || exit 1
+date
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  echo "SKIP: uncommitted local changes — commit them first (no auto-merge)"
+else
+  timeout 120 git pull --ff-only 2>&1 || echo "PULL FAILED (diverged or network) — resolve by hand"
+  ./link.sh all >/dev/null 2>&1 && echo "links refreshed"
+fi
+ls -t $K/.sync_logs/pull_*.out 2>/dev/null | tail -n +20 | xargs -r rm -f   # keep last 19 logs
+sbatch --begin=now+6hours $K/pull_loop.sb >/dev/null && echo "next pull scheduled"

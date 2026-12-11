@@ -9,7 +9,7 @@ START EVERY SESSION WITH:
 
 AGENT-KIT (since 2026-12-10): skills, role briefs and this index live in the git repo
 /share/crsp/lab/chenl72/yuanmis1/agent-kit (tool-neutral; ~/.claude/skills/*, ~/.claude/agents/*, this MEMORY.md and
-constant_pH/AGENTS.md are symlinks into it). Edit there only; run ./link.sh after adding a skill; commit after each
+constant_pH/AGENTS.md are symlinks into it). At session start run `cd /share/crsp/lab/chenl72/yuanmis1/agent-kit && git pull --ff-only` (also pulled every 6 h by pull_loop.sb). Edit there only; run ./link.sh after adding a skill; commit after each
 change; push only when the user asks. Never edit plugin/marketplace skill copies.
 
 Skills (agent-kit/skills, linked into ~/.claude/skills); load the matching one before acting:
