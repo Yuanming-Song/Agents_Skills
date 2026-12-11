@@ -95,8 +95,10 @@ Tarballs: /share/crsp/lab/chenl72/share/constant_pH/ (group chenl72_lab_share, m
   `scontrol show job -d`, since --gpus splits freely); run srun under `env -u SLURM_GPUS` (inherited SLURM_GPUS conflicts with
   --gres: "Invalid GRES specification"); exchange barrier dir on the shared run dir (`<run>/rex_live_<job>`), node-local
   /tmp only for MPS pipes and sockets; per-node smi/MPS logs; unset SLURM_*/PMI* before mpirun inside the worker; TERM to the
-  batch shell goes to the workers with `scancel -s TERM $SLURM_JOB_ID` (kill -TERM of the srun processes makes srun SIGKILL
-  its step: no RESTART, smoke test 60494477). Local mode: ERROR when G needs more than one node.
+  batch shell reaches the workers as a STOP file in the shared exchange dir (worker watchdog checks every 20 s, then its TERM
+  path). Do not signal srun (srun SIGKILLs its step: no RESTART, smoke 60494477) and do not use `scancel -s TERM` on the steps
+  (every step process gets TERM, incl. the MPS daemon: drivers hang, step outlives the job, smoke 60496270). Worker TERM path
+  ends with kill -9 of LAMMPS/drivers (they ignore TERM), or srun waits for them. Hand stop: `scancel -s TERM --batch <job>`. Local mode: ERROR when G needs more than one node.
 - Launcher `<mol>phrex`: one job runs all replicas (one per pH) packed on G GPUs under MPS; options `-phs a:b:...`
   (colons; or `-ladder start,stop,step`), `-gpus`, `-nstep`, `-stride`, `-dry-run`; check that the number of pH values
   equals the replica dirs, the ladder is increasing and unique, every rep<k> has start files, bias files exist; else ERROR.
