@@ -1,0 +1,18 @@
+== column 0: NOT CONVERGED
+   N=50000 samples, dt=0.01 ps; fixed cut 1 ps, automatic cut 87.5 ps (N_eff=407)
+   mean (fixed cut) = 0.22923 +/- 0.14 (SE, plateau, block 24 ps)
+   mean (auto  cut) = -0.044982 +/- 0.047 (SE from g)
+   g = 2186.8, tau_int = 10.9 ps, N_eff = 23, run/tau_int = 46
+   SE naive (iid) = 0.0053, SE from g = 0.25, SE plateau = 0.14
+   halves z = -1.95; fifths: 1.331, -0.0005544, -0.02592, -0.1075, -0.05055
+   ! run length 499 ps < 50 x tau_int (547 ps): too short for a reliable SE
+   ! SE vs block length has no plateau: quoted SE is a lower bound
+   ! fixed-cut and automatic-cut means differ by more than 1 SE: start not equilibrated
+== column 1: CONVERGED within SE
+   N=50000 samples, dt=0.01 ps; fixed cut 1 ps, automatic cut 0 ps (N_eff=447)
+   mean (fixed cut) = -0.0063137 +/- 0.043 (SE, plateau, block 24 ps)
+   mean (auto  cut) = -0.006748 +/- 0.047 (SE from g)
+   g = 111.9, tau_int = 0.56 ps, N_eff = 446, run/tau_int = 892
+   SE naive (iid) = 0.0045, SE from g = 0.047, SE plateau = 0.043
+   halves z = -0.36; fifths: -0.09342, 0.06655, 0.05815, -0.07658, 0.01373
+== 2 runs: mean of means = 0.11146, between-run SEM = 0.12, typical within-run SE = 0.091

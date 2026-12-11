@@ -1,0 +1,32 @@
+#!/bin/bash
+#SBATCH -p standard
+#SBATCH -A chenl72_lab
+#SBATCH -c 1
+#SBATCH --mem=4G
+#SBATCH -t 00:20:00
+#SBATCH -J conv_test
+#SBATCH -o /data/homezvol3/yuanmis1/.claude/skills/convergence-checker/scripts/test_ar1.log
+# Synthetic test: AR(1), phi = 0.98 (exact g = (1+phi)/(1-phi) = 99), 50k samples, dt = 0.01 ps,
+# column 0 with a decaying initial transient (burn-in), column 1 = stationary copy (different seed).
+module load anaconda/2024.06
+S=/data/homezvol3/yuanmis1/.claude/skills/convergence-checker
+W=$(mktemp -d)
+cd "$W"
+python - <<'EOF'
+import numpy as np
+rng = np.random.default_rng(1)
+N, phi = 50000, 0.98
+out = np.zeros((N, 2))
+for c in range(2):
+    e = rng.normal(size=N) * np.sqrt(1 - phi**2)
+    x = np.zeros(N)
+    for i in range(1, N):
+        x[i] = phi * x[i-1] + e[i]
+    out[:, c] = x
+out[:, 0] += 4.0 * np.exp(-np.arange(N) / 4000.0)   # burn-in transient, decay time 40 ps
+np.save("ar1.npy", out)
+EOF
+python "$S/scripts/convergence_check.py" ar1.npy --dt 0.01 --unit ps --t0 1.0 --out ar1
+cp ar1_col0.png "$S/references/example_ar1_burnin.png"
+cp ar1_col1.png "$S/references/example_ar1_stationary.png"
+rm -rf "$W"
