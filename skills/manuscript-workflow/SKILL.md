@@ -38,6 +38,10 @@ KB facts: dec-paper-story, dec-manuscript-overleaf-push, dec-validate-rex-vs-lon
 - A citation must support the exact claim it is attached to. Read at least the abstract before use; say which
   claims rest on memory. Resolve every reference by DOI (curl -LH "Accept: application/x-bibtex" https://doi.org/<doi>)
   and keep the record in the project .bib without being asked.
+- Few numbers in the text: at most one or two per paragraph, only those the argument turns on. Figures and
+  tables carry the rest; cite them (user 2026-12-11: "stop quoting number so frequently in text").
+- Sign and naming conventions: before a number goes in, check the convention in the data's own README and state
+  it once in the field's standard form (interaction energy negative = attractive; error = computed - experiment).
 - A cited finding that reads against the approach is either framed as the motivation it is or left out.
 - Before showing paper text, run a review subagent on it with these rules: (A) junction-by-junction flow check,
   (B) sentence-level faults, (C) revised text with no new facts or citations. Public writing skills tried
