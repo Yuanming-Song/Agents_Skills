@@ -2,20 +2,22 @@
 name: analyse-phrex
 description: Analyse a finished or running <molecule> <kind> run of this package - protonation-state populations per pH, per-site and macroscopic pKa with Hill fits, exchange acceptance and replica mixing, forward/reverse convergence with defined error bars - and package the results to send back. Use after a run (or a long segment of it) ends, and before reporting any pKa or population.
 ---
-<!-- TEMPLATE: copied from the histamine pH-REX package (2026-12-11). Replace <...> and the molecule-specific lines
-     (sites, reference numbers, protocol values); for a TI package rename run-phrex/analyse-phrex to run-ti/analyse-ti and
-     replace ladder/exchange steps by window selection (-windows / -replicas -rangei -rangej) and ΔA/pKa analysis. -->
+<!-- TEMPLATE: copied from the histamine pH-REX package (2026-12-11). Replace <...> and the molecule-specific lines. -->
 
 # Analyse the pH-REX run
 
 ## 1. Run the package analysis
 ```
-python -I analysis/phrex_analysis.py runs/<bias> --t0-ps 20 --tol 0.05 --block-ps 5 --conv-ps 10
+python -I analysis/phrex_analysis.py runs/<bias> --tol 0.05 --block-ps 5 --conv-ps 10
 python -I analysis/read_rexlog.py runs/<bias>/rex/attempts_<job>.bin --rexlog runs/<bias>/rex/rex.log   # per job
 ```
 - Run analysis on a CPU node or workstation, not on a GPU node and not on a shared login node for long jobs.
-- Keep the protocol values: discard t0 = 20 ps; end-state tolerance 0.05; 5-ps blocks; convergence points every 10 ps.
-  If the data force a change (e.g. the run is shorter than 40 ps), say so and give both results.
+- Keep the protocol values: end-state tolerance 0.05; 5-ps blocks; convergence points every 10 ps.
+- Equilibration: no fixed discard (replicas start from Latin-square window end frames in the fit-assigned state). The script
+  chooses the cut from the data: per replica, automatic equilibration detection on the proton-number series (the t0 with the
+  largest effective sample size N_eff = N/g); the cut used is the largest per-replica t0 (`summary.json`:
+  `t0_from_data_ps`, `equilibration_per_replica`). Report the pKa both with no cut and with the chosen cut. Accept the cut
+  only if the forward/reverse check (point 7) is flat after it; if not, say so and give the length that would settle it.
 - Conventions: λ_k = 1 = site k protonated, λ_k = 0 = deprotonated. Sites: <0 = ..., 1 = ...>.
   Free energy A(λ) = +∫⟨∂U/∂λ⟩ dλ (kcal/mol). The replica pH is the physical pH; the amine proton-symmetry factor
   is already in the bias constant, so no symmetry factor is added in the analysis.

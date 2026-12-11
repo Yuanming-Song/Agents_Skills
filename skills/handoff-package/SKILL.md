@@ -31,14 +31,18 @@ Tarballs: /share/crsp/lab/chenl72/share/constant_pH/ (group chenl72_lab_share, m
    Quick start (~5 commands), Configuration, Outputs, Troubleshooting, Layout.
    "What this run is" (user 2026-12-11), one line each, in this order: molecule + titratable sites in site order, λ = 1
    protonated; QM Hamiltonian + embedding + what is QM (solute + one hbFIRES water per site, atom/electron count); run
-   settings (timestep, thermostat, exchange interval, length per replica, checkpoint/restart); recorded λ (file, columns:
-   λ / dU/dλ per site, pH or window id, stride in steps and ps, units, λ = 1 protonated, where the exchange log is);
-   restraints/walls
-   (hbFIRES one-sentence definition, FIRES ordering + no-transfer on, hold wall off; ghost-proton anchors per site type;
-   pyramid wall or "none"); MM force field (solute LJ/bonded/charges and how they follow λ, water model, λ-scaled ions,
+   settings (timestep, thermostat, λ-dynamics values incl. θ mass and λ wall, checked against the shipped i-PI xml and the
+   lhs-phrex-protocol skill, exchange interval, length per replica "(configurable)", "no fixed discard - the equilibrated
+   part is chosen from the data", checkpoint/restart); hbFIRES centre per site type, read from hbfires.py/fires.json (virtual
+   point and its frame atoms, or N, or titrating H; relation to the ghost-proton anchor); walls as a bare state list
+   ("hold wall: off; FIRES ordering: on; no-transfer wall: on", no explanation); restraints
+(ghost-proton anchors per site type; pyramid wall or "none"); MM force field (solute LJ/bonded/charges and how they follow λ, water model, λ-scaled ions,
    box); bias (methylammonium table of the same Hamiltonian + correction, design, window length; fallback); pH ladder or
    window grid (range, step, how it adapts to the hardware); reference numbers (experiment, same-Hamiltonian TI, bias-
    implied pKa, labelled preliminary where so); how each replica/window starts (which frame, MM pre-equilibration).
+   The λ record (lambda.dat columns, stride, units, exchange log path) goes in Outputs, not in "What this run is".
+   Analysis default: no fixed discard; automatic equilibration detection (max N_eff per replica) + forward/reverse check;
+   report results with no cut and with the chosen cut (user 2026-12-11).
    Positive phrasing only (user 2026-12-11): state what it is; never what it is not, "not tested", or limitations as
    negatives. Cost checks are worded "check cost/allocation before big runs, if applicable". Detail goes to docs/ (docs/running.md: every launcher option,
    benchmark, restart, start frames, bias, analysis; docs/method.md: Purpose + Method).

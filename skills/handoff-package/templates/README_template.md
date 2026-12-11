@@ -11,9 +11,9 @@ Read the skills in `agent_skills/` before doing anything:
 ## What this run is
 - Molecule: <name>. Titratable sites, in this order: 0 = <...>, 1 = <...>. λ_k = 1 = site k protonated.
 - QM: <Hamiltonian>, electrostatic embedding in the periodic MM charges. QM region = <solute (n atoms) + one hbFIRES QM water per site>, <atoms>, <electrons>.
-- Run settings: <timestep, thermostat, exchange interval, length per replica, checkpoint, restart>.
-- Recorded λ: <file per replica/window>, <stride: every N steps = x ps>. Columns: <step; per site λ, dU/dλ (units); pH or window id>. λ = 1 = protonated. Exchange log: <path, one line per exchange>.
-- hbFIRES: FIRES applied to the one water H-bonded to each site; that water is QM, and a FIRES wall keeps it the water nearest to the site. Walls on: FIRES ordering, no-transfer. Hold wall: off.
+- Run settings: <timestep, thermostat (atom τ), λ dynamics (θ mass, θ τ, λ map, λ wall k), exchange interval and attempts, length per replica (configurable), discard (none: equilibrated part chosen from the data), checkpoint, restart>.
+- hbFIRES centre per site: <what the partner water is ordered nearest to, per site type: virtual point (frame atoms, distance) / N / titrating H / anchor; checked in hbfires.py + fires.json>.
+- Walls: hold wall: <off>; FIRES ordering: <on>; no-transfer wall: <on>.
 - Ghost-proton restraints: <anchor type per site, tether>. Pyramid wall: <on with constants | none>.
 - MM: <force field; solute LJ/bonded/charges and how they follow λ>; water <model, count>; ions <λ-scaled ions, neutralising ion>; box <size>, <atoms>.
 - Bias: <methylammonium table of the same Hamiltonian + correction, design, window length>; fallback <...>.
@@ -50,7 +50,8 @@ bench/submit_bench.sh -nlist "1 2 3 4"                   # 4. replicas (windows)
 protocol keys that stay fixed. One line each.>
 
 ## Outputs
-<files per window/replica and per run; what to send back>
+- λ record: <file per replica/window>, <stride: every N steps = x ps>. Columns: <step; per site λ, dU/dλ (units); pH or window id>. λ = 1 = protonated. Exchange log: <path, one line per exchange>.
+<other files per window/replica and per run; analysis (equilibration cut chosen from the data, results with and without it); what to send back>
 
 ## Troubleshooting
 <symptom -> cause -> fix, one line each: no start, stall, GPU memory, SCF failures, multi-node, resume>

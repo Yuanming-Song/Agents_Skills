@@ -21,7 +21,9 @@ lhs-phrex-production, lhs-hedged-start-vs-guess7, mbar-pooled-imidazole).
   Then `loo_corners.py FIT_JSON` (cov_jk) and `check_unbias.py` (corners ≤ 1e-3 kcal/mol).
 - pH-REX: 1 replica per pH, ladder spacing 1, covering every pKa estimate by ≥ 5 units (xTB: 24 replicas pH 6..29); exchange every
   1000 steps (1 ps), NSWAP = nrep³; pwise map W 0.25 K 100; θ mass 1.62741325e3 a.u. (0.25 amu Å²); θ tau 1 ps; wall_k 1e5;
-  atom tau 10 ps; ABF off; start = fit-assigned (`prep_starts_lhs.py`); 120 ps, drop 20 ps.
+  atom tau 10 ps; ABF off; start = fit-assigned (`prep_starts_lhs.py`); 120 ps. Discard: user 2026-12-11 - no fixed
+  20-ps drop when replicas start from Latin-square end frames in the fit-assigned state; choose the cut from the data
+  (automatic equilibration detection, max N_eff per replica, + forward/reverse at 10 ps) and report pKa with no cut and with it.
 - Validation: the same metrics as the xTB result (step 6). Do not add, drop or swap model variants, smoothing or filters
   unless the user asks; if the data force a change (e.g. a dU/dλ outlier filter), stop and ask, then record it in the KB.
 
